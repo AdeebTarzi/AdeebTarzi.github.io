@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Adeeb Tarzi, Electronics Engineering student at SFU: PCB design, bench testing, RacerBots F1TENTH car, HAVEN (1st place, ESSS Engineering Competition 2026).">
+<meta name="description" content="Adeeb Tarzi, Electronics Engineering student at SFU: PCB design, bench testing, TRUE GOAL embedded goal-line detection system, RacerBots F1TENTH car, HAVEN (1st place, ESSS Engineering Competition 2026).">
 <title>Adeeb Tarzi · Engineering Portfolio</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Adeeb Tarzi · Engineering Portfolio">
-<meta property="og:description" content="Electronics Engineering student at SFU: buck converter PCB (fabricated and tested), SFU RacerBots F1TENTH car, and HAVEN (1st place, ESSS Engineering Competition 2026).">
+<meta property="og:description" content="Electronics Engineering student at SFU: buck converter PCB (fabricated and tested), TRUE GOAL hybrid goal-line detection system (BeagleY-AI, IR sensors, computer vision), SFU RacerBots F1TENTH car, and HAVEN (1st place, ESSS Engineering Competition 2026).">
 <meta property="og:image" content="https://adeebtarzi.github.io/img/og_portfolio.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
@@ -44,7 +44,7 @@
   .avail{display:inline-block;background:#9ad1b6;color:#0f2a1f;font-weight:600;font-size:14px;padding:6px 12px;border-radius:999px}
 
   /* Index */
-  nav.index{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:-22px 0 0;position:relative;z-index:2}
+  nav.index{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:-22px 0 0;position:relative;z-index:2}
   nav.index a{display:block;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;text-decoration:none;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04)}
   nav.index a:hover{border-color:var(--mask)}
   nav.index .n{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
@@ -93,6 +93,9 @@
   figure.demo{margin:26px 0 0}
   figure.demo video{display:block;width:100%;height:auto;background:#0b0d10}
   .g-rb{grid-template-columns:1.4fr 1fr}
+  .g-tg{grid-template-columns:1fr 1fr}
+  .more{display:inline-block;margin-top:14px;font-weight:600;color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:6px 14px;text-decoration:none;font-size:15px}
+  .more:hover{background:var(--ink);color:#fff}
   figure{margin:0;background:var(--card);border:1px solid var(--rule);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
   figure .ph{background:#e9ebee;display:flex;align-items:center;justify-content:center;flex:none;min-height:0;overflow:hidden;cursor:zoom-in}
   figure img{display:block;width:100%;height:100%;object-fit:cover}
@@ -119,7 +122,10 @@
     .grid{grid-template-columns:1fr}
     .sk{grid-template-columns:1fr}
     .g-buck{grid-template-columns:1fr 1fr;grid-template-areas:"a b" "c c" "d d" "e e"}
-    .g-two,.g-rb{grid-template-columns:1fr}
+    .g-two,.g-rb,.g-tg{grid-template-columns:1fr}
+  }
+  @media screen and (min-width:861px) and (max-width:1040px){
+    nav.index{grid-template-columns:repeat(3,1fr)}
   }
   @media screen and (max-width:520px){
     nav.index{grid-template-columns:1fr}
@@ -178,6 +184,8 @@
     .grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important}
     .g-haven{grid-template-columns:1fr 1fr}
     .g-haven figure:nth-child(n+3){display:none}
+    .g-tg .h-340 .ph{height:190px}
+    .more{display:none}
     a{text-decoration:none}
     .web-only{display:none}
   }
@@ -190,7 +198,7 @@
   <div class="wrap">
     <p class="eyebrow">Engineering portfolio · Electronics</p>
     <h1>Adeeb Tarzi</h1>
-    <p class="lede">Third-year Engineering Science (Electronics) student at Simon Fraser University. Hardware Team Member at SFU RacerBots and Electronics &amp; Sensor Integration Researcher at Sentia Technologies. This portfolio covers four projects, from a PCB I took from calculations to bench measurements to a competition-winning evacuation app.</p>
+    <p class="lede">Third-year Engineering Science (Electronics) student at Simon Fraser University. Hardware Team Member at SFU RacerBots and Electronics &amp; Sensor Integration Researcher at Sentia Technologies. This portfolio covers five projects, from a PCB I took from calculations to bench measurements, to an embedded goal-line detection system, to a competition-winning evacuation app.</p>
     <ul class="contact">
       <li><span class="k">Email</span><a href="mailto:ata210@sfu.ca">ata210@sfu.ca</a></li>
       <li><span class="k">LinkedIn</span><a href="https://www.linkedin.com/in/adeeb-tarzi">linkedin.com/in/adeeb-tarzi</a></li>
@@ -205,9 +213,10 @@
 <main class="wrap">
   <nav class="index" aria-label="Projects">
     <a href="#buck"><span class="n">01</span><span class="t">AP63201 12 V-to-5 V buck converter</span><span class="s">Personal · fabricated and tested</span></a>
-    <a href="#racerbots"><span class="n">02</span><span class="t">SFU RacerBots F1TENTH car</span><span class="s">Hardware team · build and calibration</span></a>
-    <a href="#haven"><span class="n">03</span><span class="t">HAVEN tsunami evacuation app</span><span class="s">1st place · ESSS Engineering Competition</span></a>
-    <a href="#sentia"><span class="n">04</span><span class="t">Sentia Technologies</span><span class="s">Sensor test chamber and measurement</span></a>
+    <a href="#truegoal"><span class="n">02</span><span class="t">TRUE GOAL goal-line detection system</span><span class="s">ENSC 351 · embedded Linux, IR + vision</span></a>
+    <a href="#racerbots"><span class="n">03</span><span class="t">SFU RacerBots F1TENTH car</span><span class="s">Hardware team · build and calibration</span></a>
+    <a href="#haven"><span class="n">04</span><span class="t">HAVEN tsunami evacuation app</span><span class="s">1st place · ESSS Engineering Competition</span></a>
+    <a href="#sentia"><span class="n">05</span><span class="t">Sentia Technologies</span><span class="s">Sensor test chamber and measurement</span></a>
   </nav>
 
   <!-- 01 BUCK -->
@@ -256,9 +265,54 @@
     </div>
   </section>
 
-  <!-- 02 RACERBOTS -->
+  <!-- 02 TRUE GOAL -->
+  <section class="proj" id="truegoal">
+    <div class="proj-head"><span class="proj-num">02</span><h2>TRUE GOAL: hybrid goal-line detection system</h2></div>
+    <div class="meta">
+      <span>ENSC 351 Embedded Systems, team of 4</span><span class="sep">|</span><span>Sep 2026 – Nov 2026</span>
+      <span class="chip green">Demonstrated, Nov 2026</span><span class="chip grey">Team build</span>
+    </div>
+    <div class="grid">
+      <div>
+        <p class="summary">A miniature soccer goal that decides whether the ball fully crossed the line. Three IR break-beams catch the crossing, a USB webcam running YOLO checks that it was the ball, and a C++ controller on a BeagleY-AI combines both. Clear goals are awarded automatically with an LED and a buzzer whistle. Uncertain ones go to a referee dashboard with a frame-by-frame replay.</p>
+        <h3>What I did</h3>
+        <ul class="did">
+          <li>Selected, placed, aligned and wired the three IR break-beam pairs for 3.3 V GPIO, testing each input on its own before integration.</li>
+          <li>Wrote the first C++ IR detection logic: 10 ms polling, a 1 s evaluation window and a 50 ms restore filter to separate real crossings from flicker and held beams. The team later refined it in the final controller.</li>
+          <li>Built the LED, NPN-switched passive buzzer and rotary-encoder circuits on the BeagleY-AI.</li>
+          <li>Designed the webcam crossbar-clamp mount and a four-revision electronics enclosure in SolidWorks, then 3D-printed and installed both.</li>
+          <li>Brought the board up with no monitor: 3.3 V UART console, then Wi-Fi, USB networking and SSH.</li>
+        </ul>
+        <a class="more" href="true-goal.html">Full case study and demo video →</a>
+      </div>
+      <aside class="spec">
+        <h3>At a glance</h3>
+        <table class="kv">
+          <tr><td>Controller</td><td class="v">BeagleY-AI, embedded Linux, C++17</td></tr>
+          <tr><td>Sensing</td><td class="v">3 IR break-beam pairs + ASUS C3 webcam</td></tr>
+          <tr><td>Vision</td><td class="v">YOLO (ONNX), Python, OpenCV</td></tr>
+          <tr><td>Outputs</td><td class="v">Green/red LEDs, passive buzzer, rotary encoder</td></tr>
+          <tr><td>Referee UI</td><td class="v">Node.js dashboard over TCP/Wi-Fi</td></tr>
+          <tr><td>Mechanical</td><td class="v">SolidWorks mount + V4 enclosure, 3D-printed</td></tr>
+          <tr><td>Team</td><td class="v">Ali Assi, Adrian Huaman, Victor Duong, Adeeb Tarzi</td></tr>
+        </table>
+      </aside>
+    </div>
+    <figure class="demo web-only">
+      <video controls preload="none" playsinline poster="img/tg_poster.jpg">
+        <source src="media/tg_demo.mp4" type="video/mp4">
+      </video>
+      <figcaption>Demo (46 s, sound on): final-demo goal with green LED and whistle, IR bring-up, YOLO detection, referee review, encoder replay and CAD-to-hardware. Clips are labelled final demo, integration test or development test.</figcaption>
+    </figure>
+    <div class="gallery g-tg">
+      <figure class="h-340 contain"><div class="ph"><img src="img/tg_mount_cad_vs_real.jpg" loading="lazy" alt="Side-by-side: SolidWorks camera mount assembly and the printed mount installed on the goal crossbar"></div><figcaption>Webcam mount: SolidWorks design and the printed part on the crossbar.</figcaption></figure>
+      <figure class="h-340"><div class="ph"><img src="img/tg_demo_setup.jpg" loading="lazy" alt="Final demo setup: goal, black electronics enclosure, referee laptop and project poster"></div><figcaption>Final demo setup: goal, enclosure, referee laptop and poster.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 03 RACERBOTS -->
   <section class="proj" id="racerbots">
-    <div class="proj-head"><span class="proj-num">02</span><h2>SFU RacerBots: F1TENTH autonomous race car</h2></div>
+    <div class="proj-head"><span class="proj-num">03</span><h2>SFU RacerBots: F1TENTH autonomous race car</h2></div>
     <div class="meta">
       <span>Hardware Team Member</span><span class="sep">|</span><span>Jan 2026 – Present</span>
       <span class="chip grey">Team build</span><span class="chip green">Team won its first race, Nov 2026</span>
@@ -301,9 +355,9 @@
     </div>
   </section>
 
-  <!-- 03 HAVEN -->
+  <!-- 04 HAVEN -->
   <section class="proj" id="haven">
-    <div class="proj-head"><span class="proj-num">03</span><h2>HAVEN: Hazard-Aware Voice Evacuation Navigator</h2></div>
+    <div class="proj-head"><span class="proj-num">04</span><h2>HAVEN: Hazard-Aware Voice Evacuation Navigator</h2></div>
     <div class="meta">
       <span>SFU ESSS Engineering Competition 2026, programming</span><span class="sep">|</span><span>Nov 2026</span>
       <span class="chip copper">1st place</span><span class="chip blue">Qualified for WEC 2027, Regina</span>
@@ -355,9 +409,9 @@
     </div>
   </section>
 
-  <!-- 04 SENTIA -->
+  <!-- 05 SENTIA -->
   <section class="proj" id="sentia">
-    <div class="proj-head"><span class="proj-num">04</span><h2>Sentia Technologies: sensor testing</h2></div>
+    <div class="proj-head"><span class="proj-num">05</span><h2>Sentia Technologies: sensor testing</h2></div>
     <div class="meta">
       <span>Electronics &amp; Sensor Integration Researcher, Burnaby</span><span class="sep">|</span><span>Oct 2026 – Present</span>
       <span class="chip grey">New role</span>
@@ -391,13 +445,13 @@
     <div class="sk" style="margin-top:18px">
       <div><h3>Design</h3><p>Altium Designer (schematic, 2-layer PCB, DRC, BOM), LTspice, SolidWorks</p></div>
       <div><h3>Bench and build</h3><p>Oscilloscope, 5½-digit DMM, bench power supply, semiconductor parameter analyzer, SMD and hot-air soldering, 3D printing</p></div>
-      <div><h3>Software</h3><p>C/C++, VHDL, MATLAB, Bash, Linux, ROS 2, Docker, Git, Claude Code</p></div>
+      <div><h3>Software</h3><p>C/C++, VHDL, MATLAB, Bash, Linux, embedded Linux (BeagleY-AI GPIO, UART, SSH), ROS 2, Docker, Git, Claude Code</p></div>
     </div>
   </section>
 
   <footer>
     <span class="print-only">Web version and contact: linkedin.com/in/adeeb-tarzi · ata210@sfu.ca</span>
-    <span style="float:right">Updated November 2026</span>
+    <span style="float:right">Updated December 2026</span>
   </footer>
 </main>
 

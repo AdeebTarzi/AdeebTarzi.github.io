@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRUE GOAL: Hybrid Goal-Line Detection System · Adeeb Tarzi</title>
+<meta name="description" content="TRUE GOAL, an ENSC 351 embedded systems project at SFU: three IR break-beams, YOLO camera evidence and a C++ controller on a BeagleY-AI decide whether the ball crossed the line, with a referee replay for uncertain calls.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TRUE GOAL: Hybrid Goal-Line Detection System">
+<meta property="og:description" content="IR break-beams + YOLO camera evidence on a BeagleY-AI, with referee replay for uncertain calls. ENSC 351, Simon Fraser University. Case study by Adeeb Tarzi.">
+<meta property="og:image" content="https://adeebtarzi.github.io/img/tg_og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15181d; --ink-2:#3d434c; --ink-3:#6b7280; --rule:#dde1e6; --paper:#f6f5f1; --card:#ffffff;
+    --mask:#1d5c43; --mask-soft:#e6efe9; --copper:#a5571b; --copper-soft:#f6ebe1; --blue:#1f4e8c; --blue-soft:#e7eef8;
+    --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    --sans:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
+  a{color:var(--mask);text-decoration-thickness:1px;text-underline-offset:2px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  header.top{background:var(--ink);color:#f3f4f6;padding:28px 0 40px;position:relative;overflow:hidden}
+  header.top::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.10;
+    background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:28px 28px}
+  header.top .wrap{position:relative;z-index:1}
+  .back{font-family:var(--mono);font-size:13px;color:#cfd4da;text-decoration:none;display:inline-block;margin-bottom:26px}
+  .back:hover{color:#9ad1b6}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9ad1b6;margin:0 0 10px}
+  h1{font-size:clamp(30px,5.4vw,48px);line-height:1.08;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}
+  .lede{font-size:18px;color:#cfd4da;max-width:760px;margin:0 0 20px}
+  .hmeta{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 18px}
+  .chip{font-family:var(--mono);font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
+  .chip.green{color:var(--mask);background:var(--mask-soft);border-color:#bcd6c7}
+  .chip.dark{color:#dfe3e8;border-color:#4b535d}
+  .links{display:flex;flex-wrap:wrap;gap:10px}
+  .links a{color:#f3f4f6;border:1px solid #5b6470;font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;text-decoration:none}
+  .links a:hover{border-color:#9ad1b6;color:#9ad1b6}
+
+  section.blk{padding:48px 0 8px;scroll-margin-top:16px}
+  .blk-head{display:flex;gap:16px;align-items:baseline;border-top:2px solid var(--ink);padding-top:14px;margin-bottom:16px}
+  .blk-num{font-family:var(--mono);font-size:14px;color:var(--ink-3)}
+  h2{font-size:clamp(22px,3.2vw,30px);line-height:1.15;margin:0;font-weight:700}
+  h3{font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin:22px 0 8px;font-weight:500}
+  p{margin:0 0 14px}
+  .prose{max-width:780px}
+  .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px;align-items:start}
+  ul.did{margin:0;padding-left:18px}
+  ul.did li{margin:0 0 9px}
+  ul.did li::marker{color:var(--mask)}
+  ul.did b{font-weight:600}
+  .note{font-size:14px;color:var(--ink-2);background:#eef0f2;border-left:3px solid var(--ink-3);padding:10px 14px;border-radius:0 6px 6px 0;margin:16px 0 0}
+  aside.spec{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:18px 18px 8px}
+  aside.spec h3{margin-top:0}
+  table.kv{width:100%;border-collapse:collapse;font-size:14px}
+  table.kv td{padding:7px 0;border-bottom:1px solid #eceef1;vertical-align:top}
+  table.kv tr:last-child td{border-bottom:none}
+  table.kv td:first-child{color:var(--ink-3);padding-right:12px;width:42%}
+  table.kv td.v{font-family:var(--mono);font-size:13px}
+  table.pins{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+  table.pins th,table.pins td{padding:7px 12px;border-bottom:1px solid #eceef1;text-align:left}
+  table.pins th{font-family:var(--mono);font-size:12px;color:var(--ink-3);font-weight:500;text-transform:uppercase;letter-spacing:.06em;background:#fafaf8}
+  table.pins td.v{font-family:var(--mono);font-size:13px}
+  table.pins tr:last-child td{border-bottom:none}
+
+  figure{margin:0;background:var(--card);border:1px solid var(--rule);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+  figure .ph{background:#e9ebee;overflow:hidden;cursor:zoom-in}
+  figure img{display:block;width:100%;height:100%;object-fit:cover}
+  figure.contain img{object-fit:contain;background:#fff}
+  figure.wide .ph{height:auto}
+  figure.wide img{height:auto}
+  figcaption{font-size:13px;color:var(--ink-2);padding:9px 12px;border-top:1px solid #eceef1;line-height:1.4}
+  figure.demo{margin:-8px 0 0}
+  figure.demo video,figure.vid video{display:block;width:100%;height:auto;background:#0b0d10;aspect-ratio:16/9}
+  .gallery{display:grid;gap:12px;margin:22px 0 0}
+  .g2{grid-template-columns:1fr 1fr}
+  .g32{grid-template-columns:1.5fr 1fr}
+  .h-300 .ph{height:300px}.h-380 .ph{height:380px}
+  .stack{display:grid;gap:14px;margin-top:22px}
+
+  /* contributions */
+  .contrib{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .contrib div{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--mask);border-radius:10px;padding:14px 16px}
+  .contrib h3{margin:0 0 6px;color:var(--mask)}
+  .contrib ul{margin:0;padding-left:18px;font-size:15px}
+  .contrib li{margin:0 0 5px}
+
+  /* architecture */
+  .arch{display:grid;grid-template-columns:1fr auto 1.35fr auto 1fr;gap:0;align-items:center;margin-top:8px}
+  .col{display:grid;gap:10px}
+  .node{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:14px}
+  .node b{display:block;font-size:15px}
+  .node span{color:var(--ink-3);font-family:var(--mono);font-size:12px}
+  .node.mine{border-color:#e7c8ac;background:var(--copper-soft)}
+  .board{background:var(--ink);color:#f3f4f6;border-radius:12px;padding:12px;display:grid;gap:8px}
+  .board > b{font-size:15px;text-align:center}
+  .board .node{background:#232830;border-color:#3a414b;color:#f3f4f6}
+  .board .node span{color:#aab2bd}
+  .link{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);text-align:center;padding:6px 8px;line-height:1.35}
+  .link::before{content:"→";display:block;font-size:20px;color:var(--copper);line-height:1}
+  .inner-link{font-family:var(--mono);font-size:11.5px;color:#aab2bd;text-align:center}
+  .legend{font-size:13px;color:var(--ink-3);margin:12px 0 0}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--copper-soft);border:1px solid #e7c8ac;vertical-align:-1px;margin-right:4px}
+
+  /* decision flow */
+  .flow{display:grid;gap:10px;max-width:880px}
+  .step{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+  .step .k{font-family:var(--mono);font-size:13px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+  .step.mine{border-left:4px solid var(--copper)}
+  .step b{font-weight:600}
+  .step small{display:block;color:var(--ink-3);font-family:var(--mono);font-size:12px;margin-top:2px}
+  .outcomes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .out{border-radius:10px;padding:14px 16px;font-size:15px}
+  .out h4{margin:0 0 6px;font-size:16px}
+  .out ul{margin:0;padding-left:18px}
+  .out.goal{background:var(--mask-soft);border:1px solid #bcd6c7}
+  .out.goal h4{color:var(--mask)}
+  .out.ref{background:var(--copper-soft);border:1px solid #e7c8ac}
+  .out.ref h4{color:var(--copper)}
+  .down{text-align:center;color:var(--copper);font-size:20px;line-height:1}
+
+  details{background:var(--card);border:1px solid var(--rule);border-radius:10px;margin-top:16px}
+  details summary{cursor:pointer;padding:12px 16px;font-weight:600}
+  details summary span{font-weight:400;color:var(--ink-3);font-size:14px}
+  details .in{padding:0 16px 16px}
+
+  .team{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+  .team span{background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;font-size:14px}
+  footer{border-top:1px solid var(--rule);margin-top:40px;padding:20px 0 40px;font-size:13px;color:var(--ink-3)}
+
+  #lb{position:fixed;inset:0;background:rgba(10,12,15,.88);display:none;align-items:center;justify-content:center;z-index:50;padding:24px;cursor:zoom-out}
+  #lb.on{display:flex}
+  #lb img{max-width:100%;max-height:88vh;border-radius:6px;background:#fff}
+  #lb p{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#e5e7eb;font-size:14px;margin:0;padding:0 24px}
+
+  @media (max-width:860px){
+    .grid,.contrib,.g2,.g32,.outcomes{grid-template-columns:1fr}
+    .arch{grid-template-columns:1fr}
+    .link{padding:4px 0}
+    .link::before{content:"↓"}
+    .h-380 .ph{height:300px}
+  }
+  @media (max-width:520px){
+    .wrap{padding:0 16px}
+    .lede{font-size:16.5px}
+    .h-300 .ph,.h-380 .ph{height:240px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="back" href="index.html#truegoal">← Adeeb Tarzi · Engineering portfolio</a>
+    <p class="eyebrow">Case study · ENSC 351 Embedded Systems · Simon Fraser University</p>
+    <h1>TRUE GOAL: Hybrid Goal-Line Detection System</h1>
+    <p class="lede">A miniature soccer goal that decides whether the ball fully crossed the line. Infrared break-beams detect the crossing, a webcam running YOLO checks that it was actually the ball, and a C++ controller on a BeagleY-AI combines the evidence. Clear goals are awarded automatically. Uncertain ones go to a human referee with a replay.</p>
+    <div class="hmeta">
+      <span class="chip green">Demonstrated, Nov 2026</span>
+      <span class="chip dark">Sep – Nov 2026</span>
+      <span class="chip dark">Team of 4</span>
+      <span class="chip dark">Educational prototype</span>
+    </div>
+    <div class="links">
+      <a href="https://github.com/AliAssi7/ENSC-351-Goal-line-Detector">Source code (GitHub)</a>
+      <a href="https://www.linkedin.com/posts/adeeb-tarzi_embeddedsystems-electronics-sfu-ugcPost-7533333245321531392-F6FU/">LinkedIn post</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="blk" aria-label="Demo video" style="padding-top:28px">
+    <figure class="demo">
+      <video controls preload="metadata" playsinline poster="img/tg_poster.jpg">
+        <source src="media/tg_demo.mp4" type="video/mp4">
+      </video>
+      <figcaption>Demo (46 s, sound on). It opens on the final demo: a kick crosses the line and the enclosure shows a green LED and plays the whistle. Each clip is labelled final demo, integration test or development test, because the montage spans Nov 16–30.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 01 CONTRIBUTIONS -->
+  <section class="blk" id="contributions">
+    <div class="blk-head"><span class="blk-num">01</span><h2>What I did</h2></div>
+    <div class="grid">
+      <div>
+        <div class="contrib">
+          <div>
+            <h3>Electronics &amp; hardware</h3>
+            <ul>
+              <li>Selected the IR break-beam sensors for range and 3.3 V GPIO, then placed, aligned, wired and tested all three pairs</li>
+              <li>Interfaced them to BeagleY-AI GPIO</li>
+              <li>Built the LED, NPN-switched passive buzzer and rotary-encoder circuits</li>
+              <li>Electrical troubleshooting and hardware integration</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Embedded software</h3>
+            <ul>
+              <li>Wrote the first C++ IR detection logic: 10 ms polling, a 1 s evaluation window and a 50 ms restore filter</li>
+              <li>Worked on combining IR timing with camera evidence</li>
+              <li>Integration and debugging. The team later refined the sensor code in the final controller.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Mechanical design</h3>
+            <ul>
+              <li>ASUS C3 webcam mount: SolidWorks crossbar clamp + L-bracket, designed around sight lines and clearances</li>
+              <li>BeagleY-AI and breadboard enclosure, four revisions (V1–V4), with cable routing and control openings</li>
+              <li>3D printing and installation on the goal</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Embedded Linux</h3>
+            <ul>
+              <li>Headless BeagleY-AI bring-up over a USB-to-UART serial console</li>
+              <li>Wi-Fi and USB networking, IP troubleshooting, SSH</li>
+              <li>Hardware and software integration with the camera service and dashboard</li>
+            </ul>
+          </div>
+        </div>
+        <p class="note">Team-built: the final controller and state machine, the YOLO camera pipeline, the referee dashboard and the automated tests. I worked with these subsystems and can explain how they work, but I wasn't their main developer.</p>
+      </div>
+      <aside class="spec">
+        <h3>At a glance</h3>
+        <table class="kv">
+          <tr><td>Course</td><td class="v">ENSC 351, SFU</td></tr>
+          <tr><td>Dates</td><td class="v">Sep – Nov 2026</td></tr>
+          <tr><td>Board</td><td class="v">BeagleY-AI, embedded Linux</td></tr>
+          <tr><td>Controller</td><td class="v">C++17, CMake, threads</td></tr>
+          <tr><td>GPIO</td><td class="v">Linux GPIO char-device (ioctl)</td></tr>
+          <tr><td>Sensing</td><td class="v">3 IR break-beam pairs, ASUS C3 USB webcam</td></tr>
+          <tr><td>Vision</td><td class="v">YOLO (ONNX), Python, OpenCV</td></tr>
+          <tr><td>Referee UI</td><td class="v">Node.js, Express, Socket.IO</td></tr>
+          <tr><td>Links</td><td class="v">TCP, UDP, HTTP/MJPEG over Wi-Fi</td></tr>
+          <tr><td>CAD</td><td class="v">SolidWorks, 3D printing</td></tr>
+        </table>
+      </aside>
+    </div>
+    <div class="gallery g32">
+      <figure class="h-380"><div class="ph"><img src="img/tg_demo_setup.jpg" loading="lazy" alt="Completed prototype at the final demo: blue and orange goal frame, black 3D-printed enclosure on a stool, referee laptop and the TRUE GOAL poster"></div><figcaption>The completed prototype at the final demo.</figcaption></figure>
+      <figure class="h-380"><div class="ph"><img src="img/tg_ir_goal.jpg" loading="lazy" alt="Goal frame on a lab bench with IR break-beam sensor wiring running along the posts to the board"></div><figcaption>IR break-beam pairs wired along the goal posts during integration.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 02 ARCHITECTURE -->
+  <section class="blk" id="architecture">
+    <div class="blk-head"><span class="blk-num">02</span><h2>System architecture</h2></div>
+    <div class="arch" role="img" aria-label="Architecture: IR sensors, LEDs, buzzer and encoder connect to BeagleY-AI GPIO; the USB webcam feeds a Python camera service on the board; the C++ controller sends a UDP trigger to the camera service and reads EVIDENCE lines from its output; the controller talks to the laptop referee dashboard over TCP, and the dashboard shows the MJPEG camera stream.">
+      <div class="col">
+        <div class="node mine"><b>3 × IR break-beam pairs</b><span>GPIO18 / 23 / 24</span></div>
+        <div class="node mine"><b>LEDs · buzzer · encoder</b><span>330 Ω LEDs, NPN buzzer driver</span></div>
+        <div class="node"><b>ASUS C3 webcam</b><span>USB</span></div>
+      </div>
+      <div class="link">GPIO<br>USB</div>
+      <div class="board">
+        <b>BeagleY-AI · embedded Linux</b>
+        <div class="node"><b>C++17 controller</b><span>IR timing · state machine · LEDs/whistle · encoder · TCP client</span></div>
+        <div class="inner-link">↓ UDP :5005 trigger &nbsp;·&nbsp; ↑ EVIDENCE lines (stdout)</div>
+        <div class="node"><b>Python camera service</b><span>supervised child process · YOLO (ONNX) · replay buffer</span></div>
+      </div>
+      <div class="link">TCP :4000<br>MJPEG :8080</div>
+      <div class="col">
+        <div class="node"><b>Laptop referee dashboard</b><span>Node.js · Express · Socket.IO<br>live view · replay · history · Confirm / No Goal · overturn</span></div>
+      </div>
+    </div>
+    <p class="legend"><i></i>Hardware I selected, wired and tested. The board was configured headless over a 3.3 V UART console and then reached over Wi-Fi / USB networking and SSH; no video ever goes over UART.</p>
+  </section>
+
+  <!-- 03 DECISION LOGIC -->
+  <section class="blk" id="logic">
+    <div class="blk-head"><span class="blk-num">03</span><h2>IR detection timing and the hybrid decision</h2></div>
+    <p class="prose">One sensor can't tell a ball from a hand, a ball resting on the line, or flicker. TRUE GOAL treats the IR beams as the trigger and the camera as supporting evidence. When the two don't add up, a person decides.</p>
+    <div class="flow">
+      <div class="step mine"><span class="k">1</span><div><b>Poll the three beams every 10 ms.</b><small>IR sensor processing: the timing approach from my first version of the module</small></div></div>
+      <div class="step mine"><span class="k">2</span><div><b>A break opens a 1 s check.</b> A beam must stay restored for 50 ms to count as clear, which filters flicker. A ball that crosses and bounces back onto the beam is still treated as a possible goal. A beam held blocked for over 1 s goes to the referee; one stuck for over 5 s is ignored until it clears.</div></div>
+      <div class="step"><span class="k">3</span><div><b>Ask the camera.</b> The controller sends a UDP trigger to the camera service, which returns YOLO evidence from 1.5 s before to 2.5 s after the break, plus a replay clip.<small>Results come back as EVIDENCE lines on the supervised process's output; timeout 8 s</small></div></div>
+      <div class="down" aria-hidden="true">↓</div>
+      <div class="outcomes">
+        <div class="out goal"><h4>Automatic goal</h4><ul><li>Confident ball (≥ 55 %)</li><li>that actually moved (≥ 40 px, new position)</li><li>and no goal-zone veto</li></ul><p style="margin:8px 0 0">Green LED for 3 s and a two-short, one-long whistle (passive buzzer, software PWM ≈ 2 kHz).</p></div>
+        <div class="out ref"><h4>Referee review</h4><ul><li>Beam held blocked for over 1 s</li><li>No confident, moving ball</li><li>Calibrated zone: never seen wholly in the goal, or seen inside before the break</li><li>No camera evidence within 8 s</li></ul><p style="margin:8px 0 0">Red and green flash (500 ms) until the referee confirms or rejects.</p></div>
+      </div>
+    </div>
+    <p class="note">A ball that fully crosses and then bounces out is still a goal; review is only for uncertain evidence. A camera detection alone can't start a goal, and a missing one doesn't mean "no goal". The referee can also overturn an automatic goal, and the existing event and score are corrected rather than duplicated. Values are from the final code (commit 86e1bdb, 30 Nov 2026). They are configuration values, not measured accuracy.</p>
+  </section>
+
+  <!-- 04 VISION -->
+  <section class="blk" id="vision">
+    <div class="blk-head"><span class="blk-num">04</span><h2>Camera evidence and the referee dashboard</h2></div>
+    <div class="grid">
+      <div class="prose">
+        <p>The camera service runs continuously on the board. It keeps a rolling buffer of USB-webcam frames, runs a YOLO ball detector (exported to ONNX) on them, and streams MJPEG to the dashboard. When the IR side triggers it, it reports every model run in the evidence window, including each ball's confidence and position, and saves a replay clip of about 4 s before and 1.5 s after the trigger.</p>
+        <p>An optional polygon goal zone, calibrated in the camera view, tags each detection as in goal, on the line or outside. In the final code the zone only vetoes an automatic goal; it never has to "see" the ball inside to award one.</p>
+        <p>On the laptop, a Node.js dashboard shows live status, event history, the score and the replay. The referee steps through the replay frame by frame with the rotary encoder on the enclosure.</p>
+        <p class="note">My teammates developed the YOLO pipeline and the dashboard. My part was the IR evidence it's combined with, and getting the board, camera service and laptop talking over the network.</p>
+      </div>
+      <figure class="contain"><div class="ph"><img src="img/tg_dashboard_live.jpg" loading="lazy" alt="Live referee dashboard reading Awaiting Decision, Event 30: camera saw the ball outside the goal or still on the line, never wholly in, with Confirm Goal and No Goal buttons"></div><figcaption>The live dashboard during the Nov 30 test: the ball touched the line and was pulled back without ever being seen wholly in, so the event waits for the referee.</figcaption></figure>
+    </div>
+    <details>
+      <summary>Watch the unedited edge-case test <span>(53 s, one continuous take)</span></summary>
+      <div class="in">
+        <figure class="vid">
+          <video controls preload="none" playsinline>
+            <source src="media/tg_edge_case_test.mp4" type="video/mp4">
+          </video>
+          <figcaption>No cuts, only exposure correction and captions. A hand in the beam, a ball held on the line, and a ball that touches the line and is pulled back all go to referee review instead of being counted as goals.</figcaption>
+        </figure>
+      </div>
+    </details>
+  </section>
+
+  <!-- 05 ELECTRONICS -->
+  <section class="blk" id="electronics">
+    <div class="blk-head"><span class="blk-num">05</span><h2>Electronics and GPIO interfacing</h2></div>
+    <div class="grid">
+      <div class="prose">
+        <p>I picked the IR break-beam sensors by comparing operating voltage and detection range against the BeagleY-AI's 3.3 V GPIO and the width of the goal. I mounted three pairs at different heights in one plane across the goal line, sized for the ball, aligned each pair, and tested every input on its own line before integrating anything. The IR inputs use the SoC's internal pull-ups; we used no external pull-up resistors.</p>
+        <p>The outputs are a red and a green LED with 330 Ω current-limiting resistors, and a passive buzzer switched through an NPN transistor. GPIO25 has no hardware PWM, so the whistle is software PWM. Getting the buzzer to sound only on a confirmed goal, instead of staying on, was one of the integration bugs we chased. A rotary encoder with a push button controls the replay.</p>
+      </div>
+      <table class="pins" aria-label="GPIO assignments">
+        <tr><th>Signal</th><th>GPIO</th><th>Header pin</th></tr>
+        <tr><td>IR sensor 1 / 2 / 3</td><td class="v">18 / 23 / 24</td><td class="v">12 / 16 / 18</td></tr>
+        <tr><td>Green LED</td><td class="v">5</td><td class="v">29</td></tr>
+        <tr><td>Red LED</td><td class="v">26</td><td class="v">37</td></tr>
+        <tr><td>Buzzer (via NPN)</td><td class="v">25</td><td class="v">22</td></tr>
+        <tr><td>Encoder A / B</td><td class="v">16 / 17</td><td class="v">36 / 11</td></tr>
+        <tr><td>Encoder button</td><td class="v">27</td><td class="v">13</td></tr>
+      </table>
+    </div>
+    <div class="gallery g2">
+      <figure class="h-300"><div class="ph"><img src="img/tg_electronics.jpg" loading="lazy" alt="BeagleY-AI board and breadboard inside the open printed enclosure, with jumper wires, a buzzer, resistors and red and green LEDs"></div><figcaption>BeagleY-AI and breadboard circuits inside the enclosure.</figcaption></figure>
+      <figure class="h-300"><div class="ph"><img src="img/tg_enclosure_leds.jpg" loading="lazy" alt="Closed black enclosure at the demo with the red and green status LEDs lit and the rotary encoder knob on top"></div><figcaption>Red and green LEDs lit together: awaiting the referee.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 06 MECHANICAL -->
+  <section class="blk" id="mechanical">
+    <div class="blk-head"><span class="blk-num">06</span><h2>SolidWorks design: CAD to hardware</h2></div>
+    <p class="prose">The webcam mount clamps around the existing tubular crossbar in two pieces, fastened from underneath, so the goal never has to be taken apart. An L-bracket holds the ASUS C3 by its own mounting interface. Before the final design I tried other geometries and camera angles, checking the sight line to the goal line, hinge movement, interference with the frame, fastener access and printability. The enclosure went through four revisions covering board and breadboard layout, LED windows, the encoder mount, port access, cable openings and a removable lid. V4 was printed and used at the demo.</p>
+    <div class="stack">
+      <figure class="wide contain"><div class="ph"><img src="img/tg_mount_cad_vs_real.jpg" loading="lazy" alt="Side-by-side: SolidWorks camera mount assembly on a blue crossbar and the printed black mount holding the ASUS C3 webcam on the real goal"></div><figcaption>Webcam mount: SolidWorks assembly and the printed part on the crossbar.</figcaption></figure>
+      <figure class="wide contain"><div class="ph"><img src="img/tg_enclosure_cad_vs_real.jpg" loading="lazy" alt="Side-by-side: exploded SolidWorks enclosure with the board inside, and the real BeagleY-AI and breadboard installed in the printed base"></div><figcaption>Electronics enclosure: V4 exploded view and the installed electronics.</figcaption></figure>
+      <div class="gallery g2" style="margin:0">
+        <figure class="wide contain"><div class="ph"><img src="img/tg_enclosure_iterations.jpg" loading="lazy" alt="Four SolidWorks renders of the enclosure, versions V1 to V4"></div><figcaption>Enclosure revisions V1 → V4.</figcaption></figure>
+        <figure class="wide contain"><div class="ph"><img src="img/tg_mount_iterations.jpg" loading="lazy" alt="Earlier camera mount concept, a camera sight-line study and the final mount design"></div><figcaption>Mount: earlier concept, sight-line study and final design.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 LINUX -->
+  <section class="blk" id="linux">
+    <div class="blk-head"><span class="blk-num">07</span><h2>Embedded Linux and networking</h2></div>
+    <div class="grid">
+      <div class="prose">
+        <p>We had no HDMI display for the BeagleY-AI, so I brought it up headless. A 3.3 V USB-to-UART serial console got me into the board. From there I configured networking (USB networking during development, then Wi-Fi), worked through DHCP, IP-address and interface problems, and set up SSH for remote development and debugging.</p>
+        <p>Once that worked, the parts could talk to each other: the C++ controller connects to the laptop server over TCP, triggers the camera service over UDP, and the dashboard pulls the camera's MJPEG stream over HTTP. The UART console was only ever for configuration; the webcam is USB, and all video goes over the network.</p>
+      </div>
+      <aside class="spec">
+        <h3>Ports</h3>
+        <table class="kv">
+          <tr><td>Board ↔ laptop</td><td class="v">TCP 4000</td></tr>
+          <tr><td>Dashboard</td><td class="v">HTTP 3000</td></tr>
+          <tr><td>Camera stream</td><td class="v">HTTP 8080 (MJPEG)</td></tr>
+          <tr><td>Capture trigger</td><td class="v">UDP 5005</td></tr>
+          <tr><td>Bring-up</td><td class="v">UART console → SSH</td></tr>
+        </table>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 08 TESTING -->
+  <section class="blk" id="testing">
+    <div class="blk-head"><span class="blk-num">08</span><h2>Testing and demonstration</h2></div>
+    <div class="grid">
+      <div class="prose">
+        <ul class="did">
+          <li><b>Subsystems first:</b> each IR beam and GPIO line on its own, then the outputs, then the camera detection on the live feed.</li>
+          <li><b>Integration runs:</b> end-to-end tests with the board, camera service and dashboard, including deliberate edge cases (hand in the beam, ball held on the line, ball pulled back after touching the line).</li>
+          <li><b>Automated tests:</b> the repository includes C++, Python and JavaScript tests with simulated GPIO. When I re-ran them on 1 Dec 2026, the Python (18) and Node (12) suites passed; the C++ suite wasn't run on that machine.</li>
+          <li><b>Final demonstration, November 2026:</b> the full system worked end to end.</li>
+        </ul>
+        <p class="note">Educational prototype: thresholds were set by the team and not validated against real play, so I make no accuracy, latency or reliability claims.</p>
+      </div>
+      <figure class="contain"><div class="ph"><img src="img/tg_team.jpg" loading="lazy" alt="The four TRUE GOAL team members with the goal, a soccer ball and the project poster at the final demo"></div><figcaption>Team TRUE GOAL at the final demonstration.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 09 TEAM -->
+  <section class="blk" id="team">
+    <div class="blk-head"><span class="blk-num">09</span><h2>Team</h2></div>
+    <div class="team"><span>Ali Assi</span><span>Adrian Huaman</span><span>Victor Duong</span><span>Adeeb Tarzi</span></div>
+    <p class="prose">TRUE GOAL was a four-person effort, and it only came together because everyone kept debugging until it did. Thanks to Ali, Adrian and Victor, and to the ENSC 351 teaching team.</p>
+    <p><a href="https://github.com/AliAssi7/ENSC-351-Goal-line-Detector">Source code on GitHub</a> · <a href="https://www.linkedin.com/posts/adeeb-tarzi_embeddedsystems-electronics-sfu-ugcPost-7533333245321531392-F6FU/">Announcement on LinkedIn</a> · <a href="index.html">Portfolio home</a></p>
+  </section>
+
+  <footer>Adeeb Tarzi · <a href="mailto:ata210@sfu.ca">ata210@sfu.ca</a> · <a href="https://www.linkedin.com/in/adeeb-tarzi">linkedin.com/in/adeeb-tarzi</a><span style="float:right">Updated December 2026</span></footer>
+</main>
+
+<div id="lb" role="dialog" aria-label="Enlarged image"><img alt=""><p></p></div>
+<script>
+  (function(){
+    var lb=document.getElementById('lb'), im=lb.querySelector('img'), cap=lb.querySelector('p');
+    document.querySelectorAll('figure .ph img').forEach(function(img){
+      img.addEventListener('click',function(){
+        im.src=img.src; im.alt=img.alt;
+        var fc=img.closest('figure').querySelector('figcaption'); cap.textContent=fc?fc.textContent:'';
+        lb.classList.add('on');
+      });
+    });
+    lb.addEventListener('click',function(){lb.classList.remove('on')});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
+  })();
+</script>
+</body>
+</html>
